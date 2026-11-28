@@ -6,14 +6,6 @@ import java.time.LocalDate;
 public class a3teste {
 
     public static void main(String[] args) {
-        // Conta de teste
-        DadosContas.documentos[0] = 13;
-        DadosContas.descricoes[0] = "Internet";
-        DadosContas.beneficiarios[0] = "Claro";
-        DadosContas.valores[0] = 314;
-        DadosContas.saldodevedor[0] = 128;
-        DadosContas.vencimentos[0] = LocalDate.parse("2026-12-25");
-        DadosContas.quantidade = 1;
 
         int opcao;
 
