@@ -1,31 +1,30 @@
 package a3teste;
 import javax.swing.JOptionPane;
-import static a3teste.a3teste.*;
 
 public class baixa_contas {
     public static void baixa_contas(){
         int numDoc = Integer.parseInt(JOptionPane.showInputDialog(" Movimentação - Baixa de Conta " + "\n\n Digite o Número da Conta da conta à pagar: "));
         double valorPago = 0;
         
-        for(int i = 0; i < ndoc.length; i++){
-            if(ndoc[i] == numDoc){
+        for(int i = 0; i < DadosContas.documentos.length; i++){
+            if(DadosContas.documentos[i] == numDoc){
                 
                 valorPago = Double.parseDouble(JOptionPane.showInputDialog(
                         "Conta encontrada" +
-                        "\n\nDescrição: " + desc[i] + 
-                        "\nBeneficiario: " + benef[i] + 
-                        "\nValor atual: " + valor[i] +
-                        "\nData de vencimento: " + venc[i] +
+                        "\n\nDescrição: " + DadosContas.descricoes[i] + 
+                        "\nBeneficiario: " + DadosContas.beneficiarios[i] + 
+                        "\nValor atual: " + DadosContas.saldodevedor[i] +
+                        "\nData de vencimento: " + DadosContas.vencimentos[i] +
                         "\n\nDigite o valor à pagar: "
                 ));
                 
-                valor[i] -= valorPago;
+                DadosContas.saldodevedor[i] -= valorPago;
                 JOptionPane.showMessageDialog(null, 
                         "Valor Pago: " + valorPago + 
-                        "\n\nDescrição: " + desc[i] + 
-                        "\nBeneficiario: " + benef[i] + 
-                        "\nValor atual: " + valor[i] +
-                        "\nData de vencimento: " + venc[i]
+                        "\n\nDescrição: " + DadosContas.descricoes[i] + 
+                        "\nBeneficiario: " + DadosContas.beneficiarios[i] + 
+                        "\nValor atual: " + DadosContas.saldodevedor[i] +
+                        "\nData de vencimento: " + DadosContas.vencimentos[i]
                 );
             }
         }
