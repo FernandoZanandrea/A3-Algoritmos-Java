@@ -1,5 +1,4 @@
-
-package sistemacontasapagar;
+package a3teste;
 
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
