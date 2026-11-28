@@ -1,6 +1,5 @@
-package a3teste;
+package sistemacontasapagar;
 
-import com.formdev.flatlaf.FlatLightLaf;//.......... Nova interface
 import javax.swing.JOptionPane;
 import java.time.LocalDate;//....................... Armazenamento e comparação de datas
 import java.time.format.DateTimeFormatter;//........ Formatação de datas
@@ -9,55 +8,22 @@ import java.text.NumberFormat;//.................... Formatação de valores mon
 import java.util.Locale;//.......................... Configuração do padrão brasileiro
 import javax.swing.JTextArea;//..................... Exibição dos relatórios com colunas alinhadas
 
-public class A3TESTE {
+public class Relatorios {
 
-    public static void main(String[] args) {
-
-        // Armazena a opção do menu, iniciando em 0 para evitar erros.
+public static void menu() {
         int Relatorios = 0;
-        // Dados fictícios utilizados para testar os relatórios.
 
-        // Número de identificação de cada conta
-        int[] documentos = new int[4];
-        documentos[0] = 101;
-        documentos[1] = 102;
-        documentos[2] = 103;
-        documentos[3] = 104;
+        int[] documentos = DadosContas.documentos;
 
-        // Descrição da despesa    
-        String[] descricoes = new String[4];
-        descricoes[0] = "Energia elétrica";
-        descricoes[1] = "Água";
-        descricoes[2] = "Internet";
-        descricoes[3] = "Aluguel";
+        String[] descricoes = DadosContas.descricoes;
 
-        // Nome do beneficiário do pagamento    
-        String[] beneficiarios = new String[4];
-        beneficiarios[0] = "Celesc";
-        beneficiarios[1] = "Casan";
-        beneficiarios[2] = "Operadora de internet";
-        beneficiarios[3] = "Imobiliária";
+        String[] beneficiarios = DadosContas.beneficiarios;
 
-        // Valor original da conta    
-        double[] valores = new double[4];
-        valores[0] = 250.00;
-        valores[1] = 120.50;
-        valores[2] = 99.90;
-        valores[3] = 850.00;
+        double[] valores = DadosContas.valores;
 
-        // Data de vencimento    
-        LocalDate[] vencimentos = new LocalDate[4];
-        vencimentos[0] = LocalDate.of(2026, 12, 05);
-        vencimentos[1] = LocalDate.of(2026, 11, 10);
-        vencimentos[2] = LocalDate.of(2026, 11, 15);
-        vencimentos[3] = LocalDate.of(2026, 11, 20);
+        LocalDate[] vencimentos = DadosContas.vencimentos;
 
-        // Valor que ainda falta pagar    
-        double[] saldodevedor = new double[4];
-        saldodevedor[0] = 250.00;
-        saldodevedor[1] = 70.50;
-        saldodevedor[2] = 99.90;
-        saldodevedor[3] = 850.00;
+        double[] saldodevedor = DadosContas.saldodevedor;
 
         // Fica repetindo o menu enquanto a opção escolhida for diferente de 0.
         do {
@@ -170,9 +136,7 @@ public class A3TESTE {
         relatorio += cabecalho + "\n";
         relatorio += "---------------------------------------------------------------------------------------------\n";
 
-// Variável auxiliar para trocar as posições sem perder o valor anterior.
-        int[] ordem = new int[vencimentos.length];
-        // Preenche automaticamente o vetor ordem conforme a quantidade de contas cadastradas
+        int[] ordem = new int[DadosContas.quantidade];
         for (int n = 0; n < ordem.length; n = n + 1) {
             ordem[n] = n;
         }
@@ -237,17 +201,14 @@ public class A3TESTE {
         datainicial = JOptionPane.showInputDialog(null, "Data inicial (dd/MM/aaaa)");
         datafinal = JOptionPane.showInputDialog(null, "Data final (dd/MM/aaaa)");
 
-        // Adicionado após identificar um erro ao cancelar a entrada das datas.
         if (datainicial == null || datafinal == null) {
             return;
         }
 
-        // Define o formato brasileiro para leitura e comparação das datas
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate inicio;
         LocalDate fim;
 
-        // Adicionado após identificar erros ao informar datas inválidas
         try {
 
             inicio = LocalDate.parse(datainicial, formato);
@@ -259,44 +220,34 @@ public class A3TESTE {
             return;
         }
 
-        // Adicionado  após identificar erros ao informar data inicial posterior à data final
         if (inicio.isAfter(fim)) {
             JOptionPane.showMessageDialog(null, "Período inválido! A data inicial não pode ser posterior à data final.");
             return;
         }
 
-        // Formata os valores das contas em reais, seguindo o padrão brasileiro.
         NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
 
         String relatorio = "CONTAS ATRASADAS\n\n";
 
-        // Controla se alguma conta atrasada foi encontrada no período informado.
         boolean encontrouConta = false;
 
-        // Define os títulos das colunas do relatório.
         String cabecalho = String.format("%-12s %-12s %-12s %-20s %-25s",
                 "VENCIMENTO", "VALOR", "DOCUMENTO", "DESCRIÇÃO", "BENEFICIÁRIO");
 
         relatorio += cabecalho + "\n";
         relatorio += "---------------------------------------------------------------------------------------------\n";
-        // Obtém a data atual para identificar contas vencidas.
         LocalDate hoje = LocalDate.now();
 
-        // Variável auxiliar para trocar as posições sem perder o valor anterior.
-        int[] ordem = new int[vencimentos.length];
-        // Preenche automaticamente o vetor ordem conforme a quantidade de contas cadastradas.
+        int[] ordem = new int[DadosContas.quantidade];
         for (int n = 0; n < ordem.length; n = n + 1) {
             ordem[n] = n;
         }
 
-        // Ordena as contas pela data de vencimento, da mais antiga para a mais recente
         for (int i = 0; i < ordem.length - 1; i = i + 1) {
             for (int n = 0; n < ordem.length - 1; n = n + 1) {
 
-                // Compara os vencimentos e troca as posições quando necessário
                 if (vencimentos[ordem[n + 1]].isBefore(vencimentos[ordem[n]])) {
 
-                    // Variável auxiliar para realizar a troca sem perder a posição original.
                     int auxiliar;
                     auxiliar = ordem[n];
                     ordem[n] = ordem[n + 1];
@@ -306,17 +257,14 @@ public class A3TESTE {
             }
         }
 
-        // Seleciona as contas dentro do período informado, com saldo devedor e vencimento anterior à data atual.
         for (int n = 0; n < ordem.length; n = n + 1) {
 
             if ((vencimentos[ordem[n]].isAfter(inicio) || vencimentos[ordem[n]].isEqual(inicio))
                     && (vencimentos[ordem[n]].isBefore(fim) || vencimentos[ordem[n]].isEqual(fim))
                     && (saldodevedor[ordem[n]] > 0)
                     && vencimentos[ordem[n]].isBefore(hoje)) {
-                // Indica que pelo menos uma conta foi encontrada no período.
                 encontrouConta = true;
 
-                // Acrescenta os dados da conta ao relatório, mantendo a ordem dos vencimentos.
                 relatorio += String.format("%-12s %-12s %-12d %-20s %-25s\n",
                         vencimentos[ordem[n]].format(formato),
                         moeda.format(valores[ordem[n]]),
@@ -358,7 +306,6 @@ public class A3TESTE {
         LocalDate inicio;
         LocalDate fim;
 
-        // Adicionado após identificar erros ao informar datas inválidas
         try {
 
             inicio = LocalDate.parse(datainicial, formato);
@@ -370,19 +317,15 @@ public class A3TESTE {
             return;
         }
 
-        // Adicionado após identificar erros ao informar data inicial posterior à data final
         if (inicio.isAfter(fim)) {
             JOptionPane.showMessageDialog(null, "Período inválido! A data inicial não pode ser posterior à data final.");
             return;
         }
 
-        // Formata os valores monetários no padrão brasileiro
         NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
 
-        // Armazena as informações do balanço
         String relatorio = "BALANÇO DE DESPESAS\n\n";
 
-        // Define os títulos das colunas do balanço de despesas.
         String cabecalho = String.format("%-15s %-22s %-25s",
                 "MÊS", "TOTAL DE DESPESAS", "MAIOR BENEFICIÁRIO");
 
@@ -391,19 +334,14 @@ public class A3TESTE {
 
         LocalDate mesAtual = inicio.withDayOfMonth(1);
 
-        // Percorre os meses até chegar ao final do período
         while (!mesAtual.isAfter(fim)) {
 
-            // Armazena o total de despesas do mês atual
             double totalMes = 0;
 
-            // Armazena o beneficiário com o maior total de despesas do mês
             String maiorBeneficiario = "Nenhum";
             double maiorValor = 0;
 
-            // Percorre as contas para verificar quais pertencem ao mês atual
-            for (int n = 0; n < vencimentos.length; n = n + 1) {
-
+            for (int n = 0; n < DadosContas.quantidade; n = n + 1) {
                 if (!vencimentos[n].isBefore(inicio)
                         && !vencimentos[n].isAfter(fim)
                         && vencimentos[n].getYear() == mesAtual.getYear()
@@ -411,11 +349,9 @@ public class A3TESTE {
 
                     totalMes += valores[n];
 
-                    // Soma os valores das contas do mesmo beneficiário
                     double totalBeneficiario = 0;
 
-                    for (int j = 0; j < valores.length; j = j + 1) {
-                        if (beneficiarios[j].equals(beneficiarios[n])
+for (int j = 0; j < DadosContas.quantidade; j = j + 1) {                        if (beneficiarios[j].equals(beneficiarios[n])
                                 && !vencimentos[j].isBefore(inicio)
                                 && !vencimentos[j].isAfter(fim)
                                 && vencimentos[j].getYear() == mesAtual.getYear()
@@ -425,7 +361,6 @@ public class A3TESTE {
                         }
                     }
 
-                    // Identifica o beneficiário com o maior total
                     if (totalBeneficiario > maiorValor) {
                         maiorValor = totalBeneficiario;
                         maiorBeneficiario = beneficiarios[n];
@@ -433,8 +368,6 @@ public class A3TESTE {
 
                 }
             }
-            // Acrescenta o mês e o total de despesas ao relatório
-            // Organiza os resultados mensais nas colunas do balanço.
             relatorio += String.format("%-15s %-22s %-25s\n",
                     mesAtual.getMonthValue() + "/" + mesAtual.getYear(),
                     moeda.format(totalMes),
@@ -443,7 +376,6 @@ public class A3TESTE {
 
         }
 
-        // Exibe o balanço com fonte de largura fixa para alinhar as colunas.
         JTextArea area = new JTextArea(relatorio);
         area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
         area.setEditable(false);
