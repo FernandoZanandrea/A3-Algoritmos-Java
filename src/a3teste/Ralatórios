@@ -1,16 +1,17 @@
-package a3teste;
+
+package sistemacontasapagar;
 
 import javax.swing.JOptionPane;
-import java.time.LocalDate;//....................... Armazenamento e comparação de datas
-import java.time.format.DateTimeFormatter;//........ Formatação de datas
-import java.time.format.DateTimeParseException;//... Tratamento de erros nas datas
-import java.text.NumberFormat;//.................... Formatação de valores monetários
-import java.util.Locale;//.......................... Configuração do padrão brasileiro
-import javax.swing.JTextArea;//..................... Exibição dos relatórios com colunas alinhadas
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.text.NumberFormat;
+import java.util.Locale;
+import javax.swing.JTextArea;
 
 public class Relatorios {
 
-public static void menu() {
+    public static void menu() {
         int Relatorios = 0;
 
         int[] documentos = DadosContas.documentos;
@@ -25,35 +26,33 @@ public static void menu() {
 
         double[] saldodevedor = DadosContas.saldodevedor;
 
-        // Fica repetindo o menu enquanto a opção escolhida for diferente de 0.
         do {
-            // Recebe a opção digitada como texto para permitir validar a entrada.
             String entrada;
 
-            entrada = JOptionPane.showInputDialog(null, " Relatórios " + "\n 1 • Contas a pagar" + " \n 2 • Contas atrasadas" + " \n 3 • Balanço de despesas" + " \n 0 • Retornar");
+            entrada = JOptionPane.showInputDialog(null,
+                    " Relatórios "
+                    + "\n 1 - Contas a pagar"
+                    + " \n 2 - Contas atrasadas"
+                    + " \n 3 - Balanço de despesas"
+                    + " \n 0 - Retornar");
 
-            // Encerra o menu caso o usuário clique em Cancelar ou feche a janela    
             if (entrada == null) {
                 break;
             }
 
-            // Adicionado após identificar um erro ao digitar letras em vez de números no menu.
-            // Converte a opção para número e trata entradas inválidas
             try {
 
                 Relatorios = Integer.parseInt(entrada);
 
             } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(null, "Opção inválida! Digite um número de 0 a 3.");
+                JOptionPane.showMessageDialog(null,
+                        "Opção inválida! Digite um número de 0 a 3.");
 
-                // Define -1 para permitir que o menu continue após uma entrada inválida.
                 Relatorios = -1;
 
                 continue;
-
             }
 
-            // Direciona o programa para o relatório correspondente à opção escolhida
             switch (Relatorios) {
                 case 1:
                     contasAPagar(documentos, descricoes, beneficiarios,
@@ -88,23 +87,27 @@ public static void menu() {
             double[] valores,
             LocalDate[] vencimentos,
             double[] saldodevedor) {
+
         JOptionPane.showMessageDialog(null, "1 • Contas a pagar");
+
         String datainicial;
         String datafinal;
-        datainicial = JOptionPane.showInputDialog(null, "Data inicial (dd/MM/aaaa)");
-        datafinal = JOptionPane.showInputDialog(null, "Data final (dd/MM/aaaa)");
 
-        // Adicionado após identificar um erro ao cancelar a entrada das datas.
+        datainicial = JOptionPane.showInputDialog(null,
+                "Data inicial (dd/MM/aaaa)");
+
+        datafinal = JOptionPane.showInputDialog(null,
+                "Data final (dd/MM/aaaa)");
+
         if (datainicial == null || datafinal == null) {
             return;
         }
 
-        // Define o formato brasileiro para leitura e comparação das datas
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
         LocalDate inicio;
         LocalDate fim;
 
-        // Adicionado após identificar erros ao informar datas inválidas
         try {
 
             inicio = LocalDate.parse(datainicial, formato);
@@ -112,67 +115,70 @@ public static void menu() {
 
         } catch (DateTimeParseException e) {
 
-            JOptionPane.showMessageDialog(null, "Data inválida! Digite no formato dd/MM/aaaa.");
+            JOptionPane.showMessageDialog(null,
+                    "Data inválida! Digite no formato dd/MM/aaaa.");
             return;
         }
 
-        // Adicionado  após identificar erros ao informar data inicial posterior à data final
         if (inicio.isAfter(fim)) {
-            JOptionPane.showMessageDialog(null, "Período inválido! A data inicial não pode ser posterior à data final.");
+            JOptionPane.showMessageDialog(null,
+                    "Período inválido! A data inicial não pode ser posterior à data final.");
             return;
         }
 
-        // Formata os valores das contas em reais, seguindo o padrão brasileiro.
-        NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
+        NumberFormat moeda = NumberFormat.getCurrencyInstance(
+                Locale.of("pt", "BR"));
 
         String relatorio = "CONTAS A PAGAR\n\n";
 
-        // Controla se alguma conta foi encontrada no período informado.
         boolean encontrouConta = false;
 
-        // Define os títulos das colunas do relatório.
-        String cabecalho = String.format("%-12s %-12s %-12s %-20s %-25s",
-                "VENCIMENTO", "VALOR", "DOCUMENTO", "DESCRIÇÃO", "BENEFICIÁRIO");
+        String cabecalho = String.format(
+                "%-12s %-12s %-12s %-20s %-25s",
+                "VENCIMENTO", "VALOR", "DOCUMENTO",
+                "DESCRIÇÃO", "BENEFICIÁRIO");
+
         relatorio += cabecalho + "\n";
         relatorio += "---------------------------------------------------------------------------------------------\n";
 
         int[] ordem = new int[DadosContas.quantidade];
+
         for (int n = 0; n < ordem.length; n = n + 1) {
             ordem[n] = n;
         }
 
-        // Ordena as contas pela data de vencimento, da mais antiga para a mais recente
         for (int i = 0; i < ordem.length - 1; i = i + 1) {
             for (int n = 0; n < ordem.length - 1; n = n + 1) {
 
-                // Compara os vencimentos e troca as posições quando necessário
-                if (vencimentos[ordem[n + 1]].isBefore(vencimentos[ordem[n]])) {
+                if (vencimentos[ordem[n + 1]]
+                        .isBefore(vencimentos[ordem[n]])) {
 
-                    // Variável auxiliar para realizar a troca sem perder a posição original.
                     int auxiliar;
+
                     auxiliar = ordem[n];
                     ordem[n] = ordem[n + 1];
                     ordem[n + 1] = auxiliar;
-
                 }
             }
         }
 
-        // Percorre as contas ordenadas e seleciona apenas as que estão dentro do período e possuem saldo devedor.
         for (int n = 0; n < ordem.length; n = n + 1) {
 
-            if ((vencimentos[ordem[n]].isAfter(inicio) || vencimentos[ordem[n]].isEqual(inicio)) && (vencimentos[ordem[n]].isBefore(fim) || vencimentos[ordem[n]].isEqual(fim)) && (saldodevedor[ordem[n]] > 0)) {
+            if ((vencimentos[ordem[n]].isAfter(inicio)
+                    || vencimentos[ordem[n]].isEqual(inicio))
+                    && (vencimentos[ordem[n]].isBefore(fim)
+                    || vencimentos[ordem[n]].isEqual(fim))
+                    && (saldodevedor[ordem[n]] > 0)) {
 
                 encontrouConta = true;
 
-                // Acrescenta os dados da conta ao relatório, mantendo a ordem dos vencimentos.
-                relatorio += String.format("%-12s %-12s %-12d %-20s %-25s\n",
+                relatorio += String.format(
+                        "%-12s %-12s %-12d %-20s %-25s\n",
                         vencimentos[ordem[n]].format(formato),
                         moeda.format(valores[ordem[n]]),
                         documentos[ordem[n]],
                         descricoes[ordem[n]],
                         beneficiarios[ordem[n]]);
-
             }
         }
 
@@ -181,11 +187,13 @@ public static void menu() {
         }
 
         JTextArea area = new JTextArea(relatorio);
-        area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+
+        area.setFont(new java.awt.Font(
+                "Monospaced", java.awt.Font.PLAIN, 12));
+
         area.setEditable(false);
 
         JOptionPane.showMessageDialog(null, area);
-
     }
 
     public static void contasAtrasadas(
@@ -195,17 +203,24 @@ public static void menu() {
             double[] valores,
             LocalDate[] vencimentos,
             double[] saldodevedor) {
+
         JOptionPane.showMessageDialog(null, "2 • Contas atrasadas");
+
         String datainicial;
         String datafinal;
-        datainicial = JOptionPane.showInputDialog(null, "Data inicial (dd/MM/aaaa)");
-        datafinal = JOptionPane.showInputDialog(null, "Data final (dd/MM/aaaa)");
+
+        datainicial = JOptionPane.showInputDialog(null,
+                "Data inicial (dd/MM/aaaa)");
+
+        datafinal = JOptionPane.showInputDialog(null,
+                "Data final (dd/MM/aaaa)");
 
         if (datainicial == null || datafinal == null) {
             return;
         }
 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
         LocalDate inicio;
         LocalDate fim;
 
@@ -216,29 +231,36 @@ public static void menu() {
 
         } catch (DateTimeParseException e) {
 
-            JOptionPane.showMessageDialog(null, "Data inválida! Digite no formato dd/MM/aaaa.");
+            JOptionPane.showMessageDialog(null,
+                    "Data inválida! Digite no formato dd/MM/aaaa.");
             return;
         }
 
         if (inicio.isAfter(fim)) {
-            JOptionPane.showMessageDialog(null, "Período inválido! A data inicial não pode ser posterior à data final.");
+            JOptionPane.showMessageDialog(null,
+                    "Período inválido! A data inicial não pode ser posterior à data final.");
             return;
         }
 
-        NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
+        NumberFormat moeda = NumberFormat.getCurrencyInstance(
+                Locale.of("pt", "BR"));
 
         String relatorio = "CONTAS ATRASADAS\n\n";
 
         boolean encontrouConta = false;
 
-        String cabecalho = String.format("%-12s %-12s %-12s %-20s %-25s",
-                "VENCIMENTO", "VALOR", "DOCUMENTO", "DESCRIÇÃO", "BENEFICIÁRIO");
+        String cabecalho = String.format(
+                "%-12s %-12s %-12s %-20s %-25s",
+                "VENCIMENTO", "VALOR", "DOCUMENTO",
+                "DESCRIÇÃO", "BENEFICIÁRIO");
 
         relatorio += cabecalho + "\n";
         relatorio += "---------------------------------------------------------------------------------------------\n";
+
         LocalDate hoje = LocalDate.now();
 
         int[] ordem = new int[DadosContas.quantidade];
+
         for (int n = 0; n < ordem.length; n = n + 1) {
             ordem[n] = n;
         }
@@ -246,32 +268,36 @@ public static void menu() {
         for (int i = 0; i < ordem.length - 1; i = i + 1) {
             for (int n = 0; n < ordem.length - 1; n = n + 1) {
 
-                if (vencimentos[ordem[n + 1]].isBefore(vencimentos[ordem[n]])) {
+                if (vencimentos[ordem[n + 1]]
+                        .isBefore(vencimentos[ordem[n]])) {
 
                     int auxiliar;
+
                     auxiliar = ordem[n];
                     ordem[n] = ordem[n + 1];
                     ordem[n + 1] = auxiliar;
-
                 }
             }
         }
 
         for (int n = 0; n < ordem.length; n = n + 1) {
 
-            if ((vencimentos[ordem[n]].isAfter(inicio) || vencimentos[ordem[n]].isEqual(inicio))
-                    && (vencimentos[ordem[n]].isBefore(fim) || vencimentos[ordem[n]].isEqual(fim))
+            if ((vencimentos[ordem[n]].isAfter(inicio)
+                    || vencimentos[ordem[n]].isEqual(inicio))
+                    && (vencimentos[ordem[n]].isBefore(fim)
+                    || vencimentos[ordem[n]].isEqual(fim))
                     && (saldodevedor[ordem[n]] > 0)
                     && vencimentos[ordem[n]].isBefore(hoje)) {
+
                 encontrouConta = true;
 
-                relatorio += String.format("%-12s %-12s %-12d %-20s %-25s\n",
+                relatorio += String.format(
+                        "%-12s %-12s %-12d %-20s %-25s\n",
                         vencimentos[ordem[n]].format(formato),
                         moeda.format(valores[ordem[n]]),
                         documentos[ordem[n]],
                         descricoes[ordem[n]],
                         beneficiarios[ordem[n]]);
-
             }
         }
 
@@ -280,29 +306,37 @@ public static void menu() {
         }
 
         JTextArea area = new JTextArea(relatorio);
-        area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+
+        area.setFont(new java.awt.Font(
+                "Monospaced", java.awt.Font.PLAIN, 12));
+
         area.setEditable(false);
 
         JOptionPane.showMessageDialog(null, area);
-
     }
 
     public static void balancoDespesas(
             double[] valores,
             String[] beneficiarios,
             LocalDate[] vencimentos) {
+
         JOptionPane.showMessageDialog(null, "3 • Balanço de despesas");
+
         String datainicial;
         String datafinal;
 
-        datainicial = JOptionPane.showInputDialog(null, "Data inicial (dd/MM/aaaa)");
-        datafinal = JOptionPane.showInputDialog(null, "Data final (dd/MM/aaaa)");
+        datainicial = JOptionPane.showInputDialog(null,
+                "Data inicial (dd/MM/aaaa)");
+
+        datafinal = JOptionPane.showInputDialog(null,
+                "Data final (dd/MM/aaaa)");
 
         if (datainicial == null || datafinal == null) {
             return;
         }
 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
         LocalDate inicio;
         LocalDate fim;
 
@@ -313,20 +347,24 @@ public static void menu() {
 
         } catch (DateTimeParseException e) {
 
-            JOptionPane.showMessageDialog(null, "Data inválida! Digite no formato dd/MM/aaaa.");
+            JOptionPane.showMessageDialog(null,
+                    "Data inválida! Digite no formato dd/MM/aaaa.");
             return;
         }
 
         if (inicio.isAfter(fim)) {
-            JOptionPane.showMessageDialog(null, "Período inválido! A data inicial não pode ser posterior à data final.");
+            JOptionPane.showMessageDialog(null,
+                    "Período inválido! A data inicial não pode ser posterior à data final.");
             return;
         }
 
-        NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.of("pt", "BR"));
+        NumberFormat moeda = NumberFormat.getCurrencyInstance(
+                Locale.of("pt", "BR"));
 
         String relatorio = "BALANÇO DE DESPESAS\n\n";
 
-        String cabecalho = String.format("%-15s %-22s %-25s",
+        String cabecalho = String.format(
+                "%-15s %-22s %-25s",
                 "MÊS", "TOTAL DE DESPESAS", "MAIOR BENEFICIÁRIO");
 
         relatorio += cabecalho + "\n";
@@ -342,20 +380,26 @@ public static void menu() {
             double maiorValor = 0;
 
             for (int n = 0; n < DadosContas.quantidade; n = n + 1) {
+
                 if (!vencimentos[n].isBefore(inicio)
                         && !vencimentos[n].isAfter(fim)
                         && vencimentos[n].getYear() == mesAtual.getYear()
-                        && vencimentos[n].getMonthValue() == mesAtual.getMonthValue()) {
+                        && vencimentos[n].getMonthValue()
+                        == mesAtual.getMonthValue()) {
 
                     totalMes += valores[n];
 
                     double totalBeneficiario = 0;
 
-for (int j = 0; j < DadosContas.quantidade; j = j + 1) {                        if (beneficiarios[j].equals(beneficiarios[n])
+                    for (int j = 0; j < DadosContas.quantidade; j = j + 1) {
+
+                        if (beneficiarios[j].equals(beneficiarios[n])
                                 && !vencimentos[j].isBefore(inicio)
                                 && !vencimentos[j].isAfter(fim)
-                                && vencimentos[j].getYear() == mesAtual.getYear()
-                                && vencimentos[j].getMonthValue() == mesAtual.getMonthValue()) {
+                                && vencimentos[j].getYear()
+                                == mesAtual.getYear()
+                                && vencimentos[j].getMonthValue()
+                                == mesAtual.getMonthValue()) {
 
                             totalBeneficiario += valores[j];
                         }
@@ -365,19 +409,23 @@ for (int j = 0; j < DadosContas.quantidade; j = j + 1) {                        
                         maiorValor = totalBeneficiario;
                         maiorBeneficiario = beneficiarios[n];
                     }
-
                 }
             }
-            relatorio += String.format("%-15s %-22s %-25s\n",
+
+            relatorio += String.format(
+                    "%-15s %-22s %-25s\n",
                     mesAtual.getMonthValue() + "/" + mesAtual.getYear(),
                     moeda.format(totalMes),
                     maiorBeneficiario);
-            mesAtual = mesAtual.plusMonths(1);
 
+            mesAtual = mesAtual.plusMonths(1);
         }
 
         JTextArea area = new JTextArea(relatorio);
-        area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+
+        area.setFont(new java.awt.Font(
+                "Monospaced", java.awt.Font.PLAIN, 12));
+
         area.setEditable(false);
 
         JOptionPane.showMessageDialog(null, area);
