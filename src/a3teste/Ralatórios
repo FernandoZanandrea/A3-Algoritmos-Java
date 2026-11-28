@@ -1,4 +1,4 @@
-package sistemacontasapagar;
+package a3teste;
 
 import javax.swing.JOptionPane;
 import java.time.LocalDate;//....................... Armazenamento e comparação de datas
