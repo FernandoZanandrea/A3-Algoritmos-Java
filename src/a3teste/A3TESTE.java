@@ -45,7 +45,7 @@ public class a3teste {
                     break;
 
                 case 3:
-                    JOptionPane.showMessageDialog(null, "3 • Relatórios");
+                    relatorios.menu();
                     break;
 
                 case 0:
