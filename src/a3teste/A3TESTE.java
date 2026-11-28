@@ -2,10 +2,8 @@ package a3teste;
 
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
-import java.util.Scanner;
 
 public class a3teste {
-    static final Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
         // Conta de teste
