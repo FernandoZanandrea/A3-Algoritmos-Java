@@ -1,6 +1,9 @@
 package a3teste;
 
 import javax.swing.JOptionPane;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class CadastroContas {
 
@@ -9,10 +12,10 @@ public class CadastroContas {
         
         switch (opcao) {
             case 1:
-                JOptionPane.showMessageDialog(null,"Inclusão");
+                incluirConta();
             break;
             case 2:
-                JOptionPane.showMessageDialog(null,"Alteração");
+                alterarConta();
             break;
             case 3:
                 JOptionPane.showMessageDialog(null,"Consulta");
@@ -25,6 +28,187 @@ public class CadastroContas {
             break;
         }
       
+    }
+    static void incluirConta() {
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String repetir = "S";
+
+        while (repetir.equalsIgnoreCase("S")) {
+            if (DadosContas.quantidade >= DadosContas.documentos.length) {
+                JOptionPane.showMessageDialog(null, "Limite de contas atingido!");
+                break;
+            }
+
+            String entradaDoc = JOptionPane.showInputDialog(null, "Digite o número do documento (ex: 101):");
+            if (entradaDoc == null) {
+                return;
+            }
+
+            int doc;
+            try {
+                doc = Integer.parseInt(entradaDoc.trim());
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Documento inválido! Digite um número inteiro.");
+                continue;
+            }
+
+            if (doc <= 0) {
+                JOptionPane.showMessageDialog(null, "O documento deve ser maior que zero.");
+                continue;
+            }
+
+            if (DadosContas.buscarDocumento(doc) != -1) {
+                JOptionPane.showMessageDialog(null, "Esse documento já está cadastrado!");
+                continue;
+            }
+
+            String descricao = JOptionPane.showInputDialog(null, "Digite a descrição (ex: Energia elétrica):");
+            if (descricao == null || descricao.trim().equals("")) {
+                JOptionPane.showMessageDialog(null, "Descrição inválida!");
+                return;
+            }
+
+            String beneficiario = JOptionPane.showInputDialog(null, "Digite o beneficiário (ex: Celesc):");
+            if (beneficiario == null || beneficiario.trim().equals("")) {
+                JOptionPane.showMessageDialog(null, "Beneficiário inválido!");
+                return;
+            }
+
+            double valor = 0;
+            while (valor <= 0) {
+                String entradaValor = JOptionPane.showInputDialog(null, "Digite o valor (ex: 250.00):");
+                if (entradaValor == null) {
+                    return;
+                }
+                try {
+                    valor = Double.parseDouble(entradaValor.trim().replace(",", "."));
+                    if (valor <= 0) {
+                        JOptionPane.showMessageDialog(null, "O valor deve ser maior que zero!");
+                    }
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Valor inválido! Digite um número.");
+                }
+            }
+
+            LocalDate dataVenc = null;
+            while (dataVenc == null) {
+                String entradaData = JOptionPane.showInputDialog(null, "Digite o vencimento (dd/MM/aaaa):");
+                if (entradaData == null) {
+                    return;
+                }
+                try {
+                    dataVenc = LocalDate.parse(entradaData.trim(), formato);
+                } catch (DateTimeParseException e) {
+                    JOptionPane.showMessageDialog(null, "Data inválida! Use o formato dd/MM/aaaa.");
+                }
+            }
+
+            int pos = DadosContas.quantidade;
+            DadosContas.documentos[pos] = doc;
+            DadosContas.descricoes[pos] = descricao.trim();
+            DadosContas.beneficiarios[pos] = beneficiario.trim();
+            DadosContas.valores[pos] = valor;
+            DadosContas.vencimentos[pos] = dataVenc;
+            DadosContas.saldodevedor[pos] = valor;
+            DadosContas.quantidade++;
+
+            JOptionPane.showMessageDialog(null, "Conta cadastrada com sucesso!");
+
+            String resp = JOptionPane.showInputDialog(null, "Deseja cadastrar outra conta? (S/N)");
+            if (resp != null && resp.trim().equalsIgnoreCase("S")) {
+                repetir = "S";
+            } else {
+                repetir = "N";
+            }
+        }
+    }
+
+    static void alterarConta() {
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        String entradaDoc = JOptionPane.showInputDialog(null, "Digite o número do documento para alterar:");
+        if (entradaDoc == null) {
+            return;
+        }
+
+        int doc;
+        try {
+            doc = Integer.parseInt(entradaDoc.trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Documento inválido! Digite um número inteiro.");
+            return;
+        }
+
+        int idx = DadosContas.buscarDocumento(doc);
+        if (idx == -1) {
+            JOptionPane.showMessageDialog(null, "Conta não encontrada!");
+            return;
+        }
+
+        String novaDescricao = JOptionPane.showInputDialog(
+                null,
+                "Descrição atual: " + DadosContas.descricoes[idx] + "\nDigite a nova descrição:"
+        );
+        if (novaDescricao == null || novaDescricao.trim().equals("")) {
+            JOptionPane.showMessageDialog(null, "Descrição inválida!");
+            return;
+        }
+
+        String novoBeneficiario = JOptionPane.showInputDialog(
+                null,
+                "Beneficiário atual: " + DadosContas.beneficiarios[idx] + "\nDigite o novo beneficiário:"
+        );
+        if (novoBeneficiario == null || novoBeneficiario.trim().equals("")) {
+            JOptionPane.showMessageDialog(null, "Beneficiário inválido!");
+            return;
+        }
+
+        double novoValor = 0;
+        while (novoValor <= 0) {
+            String entradaValor = JOptionPane.showInputDialog(
+                    null,
+                    "Valor atual: " + DadosContas.valores[idx] + "\nDigite o novo valor (ex: 250.00):"
+            );
+            if (entradaValor == null) {
+                return;
+            }
+            try {
+                novoValor = Double.parseDouble(entradaValor.trim().replace(",", "."));
+                if (novoValor <= 0) {
+                    JOptionPane.showMessageDialog(null, "O valor deve ser maior que zero!");
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Valor inválido! Digite um número.");
+            }
+        }
+
+        LocalDate novaData = null;
+        while (novaData == null) {
+            String entradaData = JOptionPane.showInputDialog(
+                    null,
+                    "Vencimento atual: " + DadosContas.vencimentos[idx].format(formato) + "\nDigite o novo vencimento (dd/MM/aaaa):"
+            );
+            if (entradaData == null) {
+                return;
+            }
+            try {
+                novaData = LocalDate.parse(entradaData.trim(), formato);
+            } catch (DateTimeParseException e) {
+                JOptionPane.showMessageDialog(null, "Data inválida! Use o formato dd/MM/aaaa.");
+            }
+        }
+
+        double diferencaValor = novoValor - DadosContas.valores[idx];
+        DadosContas.descricoes[idx] = novaDescricao.trim();
+        DadosContas.beneficiarios[idx] = novoBeneficiario.trim();
+        DadosContas.valores[idx] = novoValor;
+        DadosContas.vencimentos[idx] = novaData;
+        DadosContas.saldodevedor[idx] = DadosContas.saldodevedor[idx] + diferencaValor;
+        if (DadosContas.saldodevedor[idx] < 0) {
+            DadosContas.saldodevedor[idx] = 0;
+        }
+
+        JOptionPane.showMessageDialog(null, "Conta alterada com sucesso!");
     }
     static void excluirConta(){
         String texto = JOptionPane.showInputDialog("Número do documento para excluir:");
