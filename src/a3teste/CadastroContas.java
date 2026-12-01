@@ -57,7 +57,7 @@ public class CadastroContas {
                 continue;
             }
 
-            if (DadosContas.buscarDocumento(doc) != -1) {
+            if (DadosContas.procurarDocumento(doc) != -1) {
                 JOptionPane.showMessageDialog(null, "Esse documento já está cadastrado!");
                 continue;
             }
@@ -139,7 +139,7 @@ public class CadastroContas {
             return;
         }
 
-        int idx = DadosContas.buscarDocumento(doc);
+        int idx = DadosContas.procurarDocumento(doc);
         if (idx == -1) {
             JOptionPane.showMessageDialog(null, "Conta não encontrada!");
             return;
@@ -244,56 +244,4 @@ public class CadastroContas {
         JOptionPane.showMessageDialog(null, "Conta excluída.");
         }
 
-}
-       
-package a3teste;
-
-import javax.swing.JOptionPane;
-import java.time.LocalDate;
-
-public class a3teste {
-
-    public static void main(String[] args) {
-
-        int opcao;
-
-        do {
-            String entrada = JOptionPane.showInputDialog(
-                null,
-                " Menu Principal " +
-                "\n\n 1 • Cadastro de contas" +
-                " \n 2 • Baixa de contas" +
-                " \n 3 • Relatórios" +
-                " \n 0 • Finalizar"
-            );
-
-            if (entrada == null) {
-                opcao = 0;
-            } else {
-                opcao = Integer.parseInt(entrada);
-            }
-
-            switch (opcao) {
-                case 1:
-                    CadastroContas.cadastrarConta();
-                    break;
-
-                case 2:
-                    baixa_contas.baixa_contas();
-                    break;
-
-                case 3:
-                    relatorios.menu();
-                    break;
-
-                case 0:
-                    JOptionPane.showMessageDialog(null, "0 • Finalizar");
-                    break;
-
-                default:
-                    JOptionPane.showMessageDialog(null, "Opção inválida!");
-                    break;
-            }
-        } while (opcao != 0);
-    }
 }
