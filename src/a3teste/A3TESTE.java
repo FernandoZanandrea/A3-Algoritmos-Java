@@ -35,7 +35,7 @@ public class a3teste {
                     break;
 
                 case 3:
-                    relatorios.menu();
+                    Relatorios.menu();
                     break;
 
                 case 0:
